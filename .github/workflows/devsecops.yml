@@ -67,5 +67,4 @@ jobs:
         uses: zaproxy/action-baseline@v0.12.0
         with:
           target: 'http://localhost:3000'
-          allow_direct_writes: true
           fail_action: false
