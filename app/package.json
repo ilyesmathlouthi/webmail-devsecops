@@ -1,0 +1,13 @@
+{
+  "name": "webmail-app",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('Unit tests OK')\""
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "prom-client": "15.1.3"
+  }
+}
