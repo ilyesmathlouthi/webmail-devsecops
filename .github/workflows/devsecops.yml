@@ -21,10 +21,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-     - name: SAST Scan with Semgrep
+      - name: SAST Scan with Semgrep
         run: |
-          docker run --rm -v "${{ github.workspace }}:/src" returntocorp/semgrep \
-            semgrep ci --config p/javascript --config p/security-audit /src
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
+            semgrep scan --config p/javascript --config p/security-audit --error /src
 
   sca-and-build:
     name: SCA & Container Scan (Trivy)
