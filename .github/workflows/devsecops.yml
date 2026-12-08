@@ -5,9 +5,11 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+
 permissions:
   contents: read
   issues: write
+
 jobs:
   secret-and-sast:
     name: Secret Scanning (Gitleaks) & SAST (Semgrep)
@@ -26,7 +28,7 @@ jobs:
       - name: SAST Scan with Semgrep
         run: |
           docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
-            semgrep scan --config p/javascript --config p/security-audit /src
+            semgrep scan --config p/javascript --config p/security-audit --error /src
 
   sca-and-build:
     name: SCA & Container Scan (Trivy)
@@ -48,7 +50,8 @@ jobs:
         with:
           image-ref: webmail-app:${{ github.sha }}
           format: table
-          exit-code: '0'
+          exit-code: '1'
+          ignore-unfixed: true
           severity: 'CRITICAL'
 
   dast-scan:
@@ -73,5 +76,4 @@ jobs:
 
       - name: OWASP ZAP Baseline Scan
         run: |
-          docker run --rm --network host ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -I || true
-         
+          docker run --rm --network host ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -I
