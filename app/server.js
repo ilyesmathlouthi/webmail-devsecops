@@ -60,7 +60,33 @@ const escapeHtml = (str) => String(str)
   .replace(/</g, '<')
   .replace(/>/g, '>')
   .replace(/"/g, '"');
+function renderWebmailPage({ q, rows, count }) {
+  const safeQ = escapeHtml(q ?? '');
+  const safeCount = Number.isFinite(Number(count)) ? Number(count) : 0;
 
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Webmail Sécurisé & Supervisé</title></head>
+<body style="font-family:Arial,sans-serif;max-width:800px;margin:30px auto;">
+  <h1>Webmail — AppSec & Observability</h1>
+  <form method="GET" action="/">
+    <input type="text" name="q" value="${safeQ}" placeholder="Rechercher un mail..." />
+    <button type="submit">Rechercher</button>
+    <a href="/">Réinitialiser</a>
+  </form>
+  <p>Résultat recherche : ${safeQ}</p>
+  <h3>Envoyer un message</h3>
+  <form method="POST" action="/send">
+    <input type="text" name="to" placeholder="Destinataire" required />
+    <input type="text" name="subject" placeholder="Objet" required />
+    <input type="text" name="body" placeholder="Message" required />
+    <button type="submit">Envoyer</button>
+  </form>
+  <h3>Boîte de réception (${safeCount})</h3>
+  ${rows}
+</body>
+</html>`;
+}
 app.get('/', (req, res) => {
   const q = req.query.q || '';
   const filtered = mails.filter(m =>
@@ -75,30 +101,8 @@ app.get('/', (req, res) => {
     </div>
   `).join('');
 
-  res.send(`
-    <!DOCTYPE html>
-    <html>
-    <head><meta charset="utf-8"><title>Webmail Sécurisé & Supervisé</title></head>
-    <body style="font-family:Arial,sans-serif;max-width:800px;margin:30px auto;">
-      <h1>Webmail — AppSec & Observability</h1>
-      <form method="GET" action="/">
-        <input type="text" name="q" value="${escapeHtml(q)}" placeholder="Rechercher un mail..." />
-        <button type="submit">Rechercher</button>
-        <a href="/">Réinitialiser</a>
-      </form>
-      <p>Résultat recherche : ${escapeHtml(q)}</p>
-      <h3>Envoyer un message</h3>
-      <form method="POST" action="/send">
-        <input type="text" name="to" placeholder="Destinataire" required />
-        <input type="text" name="subject" placeholder="Objet" required />
-        <input type="text" name="body" placeholder="Message" required />
-        <button type="submit">Envoyer</button>
-      </form>
-      <h3>Boîte de réception (${filtered.length})</h3>
-      ${rows}
-    </body>
-    </html>
-  `);
+ res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(renderWebmailPage({ q, rows, count: filtered.length }));
 });
 
 app.post('/send', (req, res) => {
