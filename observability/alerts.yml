@@ -1,0 +1,11 @@
+groups:
+  - name: webmail-alerts
+    rules:
+      - alert: WebmailTargetDown
+        expr: up{job="webmail"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cible webmail indisponible"
+          description: "Prometheus ne peut plus joindre webmail:3000/metrics depuis plus de 15s."
